@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Mina",
+      "score": 95
+    }
+  ],
+  "nextId": 2
+}

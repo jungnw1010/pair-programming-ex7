@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Functions • Sets • Maps • RegExp (Minimum)</title>
+</head>
+<body>
+  <h1>Pair Programming — Minimum</h1>
+  <p>이 페이지는 <code>/data.js</code>에서 <code>const students = [...]</code>를 로드합니다.</p>
+  <script src="/data.js"></script>
+
+  <button onclick="testFormat()">1) formatStudent</button>
+  <pre id="out1"></pre>
+
+  <button onclick="testMin()">2) byMinScore (>=80)</button>
+  <pre id="out2"></pre>
+
+  <button onclick="testLetters()">3) toLetter (curve=0)</button>
+  <pre id="out3"></pre>
+
+  <button onclick="testStats()">4) stats.avg / stats.top</button>
+  <pre id="out4"></pre>
+
+  <button onclick="testApply()">5) applyTo(formatStudent)</button>
+  <pre id="out5"></pre>
+
+  <button onclick="testPick()">6) pickNamesById(1,2)</button>
+  <pre id="out6"></pre>
+
+  <button onclick="testGroup()">7) groupByLetter (Map)</button>
+  <pre id="out7"></pre>
+
+  <button onclick="testFind()">8) findByPattern (/^A/)</button>
+  <pre id="out8"></pre>
+
+<script>
+  function formatStudent(s) {
+    return s.name + " (" + s.score + ")";
+  }
+
+  const byMinScore = function(arr, min) {
+    return arr.filter(function(st) {
+      return st.score >= min;
+    });
+  };
+
+  const toLetter = (score, curve = 0) => {
+    var x = score + curve;
+    if (x >= 90) return "A";
+    if (x >= 80) return "B";
+    if (x >= 70) return "C";
+    if (x >= 60) return "D";
+    return "F";
+  };
+
+  const stats = {
+    avg: function(arr) {
+      if (arr.length === 0) return 0;
+      var sum = 0;
+      for (var i = 0; i < arr.length; i++) {
+        sum = sum + arr[i].score;
+      }
+      return sum / arr.length;
+    },
+    top: function(arr) {
+      if (arr.length === 0) return null;
+      var best = arr[0];
+      for (var i = 1; i < arr.length; i++) {
+        if (arr[i].score > best.score) best = arr[i];
+      }
+      return best;
+    }
+  };
+
+  function applyTo(arr, fn) {
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      out.push(fn(arr[i]));
+    }
+    return out;
+  }
+
+  function pickNamesById(arr) {
+    var ids = Array.prototype.slice.call(arguments, 1); 
+    var wanted = new Set(ids);
+    var result = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (wanted.has(arr[i].id)) {
+        result.push(arr[i].name);
+      }
+    }
+    return result;
+  }
+
+  function groupByLetter(arr) {
+    var m = new Map();
+    for (var i = 0; i < arr.length; i++) {
+      var g = toLetter(arr[i].score);
+      if (!m.has(g)) m.set(g, []);
+      m.get(g).push(arr[i]);
+    }
+    return m;
+  }
+
+  function findByPattern(arr, regex) {
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (regex.test(arr[i].name)) out.push(arr[i]);
+    }
+    return out;
+  }
+
+  function testFormat() {
+    var s = students && students.length ? students[0] : null;
+    document.getElementById("out1").textContent =
+      s ? formatStudent(s) : "(no data)";
+  }
+
+  function testMin() {
+    var list = byMinScore(students, 80).map(formatStudent);
+    document.getElementById("out2").textContent = list.join("\n");
+  }
+
+  function testLetters() {
+    var arr = [];
+    for (var i = 0; i < students.length; i++) {
+      arr.push(students[i].name + ": " + toLetter(students[i].score));
+    }
+    document.getElementById("out3").textContent = arr.join("\n");
+  }
+
+  function testStats() {
+    var a = stats.avg(students);
+    var t = stats.top(students);
+    var line1 = "avg: " + a.toFixed(2);
+    var line2 = t ? ("top: " + formatStudent(t)) : "top: (none)";
+    document.getElementById("out4").textContent = line1 + "\n" + line2;
+  }
+
+  function testApply() {
+    var r = applyTo(students, formatStudent);
+    document.getElementById("out5").textContent = r.join("\n");
+  }
+
+  function testPick() {
+    var r = pickNamesById(students, 1, 2); 
+    document.getElementById("out6").textContent = r.join("\n");
+  }
+
+  function testGroup() {
+    var m = groupByLetter(students);
+    var keys = Array.from(m.keys()).sort();
+    var lines = [];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var arr = m.get(k).map(formatStudent);
+      lines.push(k + ":\n  " + arr.join("\n  "));
+    }
+    document.getElementById("out7").textContent = lines.join("\n");
+  }
+
+  function testFind() {
+    var result = findByPattern(students, /^A/).map(formatStudent); 
+    document.getElementById("out8").textContent = result.join("\n");
+  }
+</script>
+</body>
+</html>

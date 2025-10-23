@@ -1,0 +1,8 @@
+{
+"items": [
+{ "id": 1, "name": "Alex", "score": 87 },
+{ "id": 2, "name": "Bao", "score": 92 },
+{ "id": 3, "name": "Casey", "score": 74 }
+],
+"nextId": 4
+}
